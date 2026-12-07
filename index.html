@@ -26,7 +26,7 @@
       <li><a href="#features"  data-en="Features"  data-id="Fitur">Features</a></li>
       <li><a href="#how"       data-en="Workflow"  data-id="Alur Kerja">Workflow</a></li>
       <li><a href="#demo"      data-en="3D Viewer" data-id="3D Viewer">3D Viewer</a></li>
-      <li><a href="#faq"       data-en="Pricing"   data-id="Harga">Pricing</a></li>
+      <li><a href="#pricing"   data-en="Pricing"   data-id="Harga">Pricing</a></li>
     </ul>
 
     <div class="langswitch" role="group" aria-label="Language">
@@ -252,6 +252,74 @@
         <div class="step__img" data-art="step4"></div>
       </li>
     </ol>
+  </div>
+</section>
+
+<!-- ══ PRICING ══ M12 packages from the app ══ -->
+<!-- The cards below are the app's default packages, so the section reads
+     correctly with the script dead or the API down. app.js replaces them with
+     GET {data-src} — the packages a Super User marked "show on landing", in
+     their order (max 3). Types: demo · free · paid · contact. -->
+<section class="section section--pricing" id="pricing"
+         data-src="https://app.modelne.com/api/public/landing-packages"
+         data-signup="https://app.modelne.com/register">
+  <div class="shell">
+    <header class="pricing__head">
+      <h2 class="section__title reveal" data-en="Simple plans for every studio" data-id="Paket sederhana untuk setiap studio">Simple plans for every studio</h2>
+      <p class="section__sub reveal"
+         data-en="Try every feature free, then pay only for the seats your team uses."
+         data-id="Coba semua fitur gratis, lalu bayar hanya untuk kursi yang dipakai tim Anda.">Try every feature free, then pay only for the seats your team uses.</p>
+    </header>
+
+    <ul class="plans" id="plans" role="list" aria-busy="false">
+      <li class="plan reveal" data-type="demo">
+        <h3 class="plan__name">Demo</h3>
+        <p class="plan__price">
+          <span class="plan__amount" data-en="Free" data-id="Gratis">Free</span>
+          <span class="plan__per" data-en="for 7 days" data-id="selama 7 hari">for 7 days</span>
+        </p>
+        <a class="btn btn--ghost plan__cta" href="https://app.modelne.com/register" data-en="Start Demo" data-id="Mulai Demo">Start Demo</a>
+        <ul class="plan__features" role="list">
+          <li data-en="For every new Studio" data-id="Untuk setiap Studio baru">For every new Studio</li>
+          <li data-en="Up to 4 users" data-id="Hingga 4 pengguna">Up to 4 users</li>
+          <li data-en="All features" data-id="Semua fitur">All features</li>
+          <li data-en="40 GB storage" data-id="40 GB penyimpanan">40 GB storage</li>
+        </ul>
+      </li>
+
+      <li class="plan reveal" data-type="free">
+        <h3 class="plan__name" data-en="Free" data-id="Gratis">Free</h3>
+        <p class="plan__price">
+          <span class="plan__amount">Rp0</span>
+          <span class="plan__per" data-en="no end date" data-id="tanpa batas waktu">no end date</span>
+        </p>
+        <a class="btn btn--ghost plan__cta" href="https://app.modelne.com/register" data-en="Sign Up Free" data-id="Daftar Gratis">Sign Up Free</a>
+        <ul class="plan__features" role="list">
+          <li data-en="Owner only" data-id="Hanya Owner">Owner only</li>
+          <li data-en="All features" data-id="Semua fitur">All features</li>
+          <li data-en="10 GB storage" data-id="10 GB penyimpanan">10 GB storage</li>
+        </ul>
+      </li>
+
+      <li class="plan plan--featured reveal" data-type="paid">
+        <span class="plan__badge" data-en="For teams" data-id="Untuk tim">For teams</span>
+        <h3 class="plan__name" data-en="Paid" data-id="Berbayar">Paid</h3>
+        <p class="plan__price">
+          <span class="plan__amount">Rp149.000</span>
+          <span class="plan__per" data-en="/ user / month" data-id="/ pengguna / bulan">/ user / month</span>
+        </p>
+        <a class="btn btn--grad plan__cta" href="https://app.modelne.com/register">
+          <span data-en="Subscribe" data-id="Berlangganan">Subscribe</span>
+          <svg class="btn__arrow" width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true"><path d="M1 7h19m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <ul class="plan__features" role="list">
+          <li data-en="From 1 user, add as your team grows" data-id="Mulai 1 pengguna, tambah sesuai kebutuhan tim">From 1 user, add as your team grows</li>
+          <li data-en="10 GB per user, shared across the Studio" data-id="10 GB per pengguna, dipakai bersama satu Studio">10 GB per user, shared across the Studio</li>
+          <li data-en="Billed monthly" data-id="Ditagih bulanan">Billed monthly</li>
+          <li data-en="A receipt for every payment" data-id="Kuitansi untuk setiap pembayaran">A receipt for every payment</li>
+        </ul>
+      </li>
+    </ul>
   </div>
 </section>
 

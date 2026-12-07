@@ -90,6 +90,152 @@ const lang = (() => {
   }
 })();
 
+/* ── M12 · Pricing, packages from the app ─────────────────
+   Trigger  system, once on load
+   Rules    GET app.modelne.com/api/public/landing-packages —
+            public, no credentials, CORS allow-listed by the app's
+            LANDING_ORIGINS. The app decides which packages show
+            (max 3) and in what order; this block only draws them.
+   Feedback the default cards dim while the request is out
+   Failure  network error, non-2xx, bad JSON, or an empty list
+            all leave the default cards in place — a pricing
+            section must never render blank
+   Every string lands in data-en / data-id and goes through the
+   language MODE (M3), which writes innerHTML — so everything
+   from the API is HTML-escaped first. Admin-typed names are
+   data, not markup.                                          */
+(() => {
+  const section = document.getElementById('pricing');
+  const list = document.getElementById('plans');
+  if (!section || !list || !section.dataset.src || !('fetch' in window)) return;
+
+  const SIGNUP = section.dataset.signup || 'https://app.modelne.com/register';
+  const TYPES = new Set(['demo', 'free', 'paid', 'contact']);
+  const ARROW = '<svg class="btn__arrow" width="22" height="14" viewBox="0 0 22 14" fill="none" aria-hidden="true"><path d="M1 7h19m0 0-6-6m6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+  const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) =>
+    ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const num = (v) => (Number.isFinite(v) && v >= 0 ? v : null);
+  // Rupiah reads as "Rp149.000" in both languages, the way the default cards show it
+  const idr = (n) => new Intl.NumberFormat('id-ID',
+    { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n).replace(/\s/g, '');
+  const safeUrl = (u) => {
+    try { const url = new URL(u); return url.protocol === 'https:' ? url.href : null; }
+    catch { return null; }
+  };
+
+  // one bilingual string → an element the language MODE can switch
+  const el = (tag, cls, copy) => {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (copy) {
+      n.dataset.en = esc(copy.en);
+      n.dataset.id = esc(copy.id ?? copy.en);
+      n.innerHTML = n.dataset[lang.current];
+    }
+    return n;
+  };
+  const both = (f) => ({ en: f('en'), id: f('id') });
+
+  // "/ user / month" for 30-day periods, like the app; otherwise days
+  const period = (days, l) => days === 30
+    ? (l === 'id' ? 'bulan' : 'month')
+    : (l === 'id' ? `${days} hari` : `${days} days`);
+
+  function card(p) {
+    const seats = num(p.seats), gb = num(p.storagePerSeatGb), days = num(p.periodDays);
+    const price = num(p.price), min = num(p.minSeats);
+    const name = { en: p.name?.en || p.type, id: p.name?.id || p.name?.en || p.type };
+    let amount, per, cta, href = SIGNUP, features = [];
+
+    if (p.type === 'demo') {
+      amount = { en: 'Free', id: 'Gratis' };
+      if (days) per = both((l) => (l === 'id' ? `selama ${days} hari` : `for ${days} days`));
+      cta = { en: 'Start Demo', id: 'Mulai Demo' };
+      features.push({ en: 'For every new Studio', id: 'Untuk setiap Studio baru' });
+      if (seats) features.push(both((l) => (l === 'id' ? `Hingga ${seats} pengguna` : `Up to ${seats} users`)));
+      features.push({ en: 'All features', id: 'Semua fitur' });
+      if (seats && gb) features.push(both((l) => (l === 'id' ? `${seats * gb} GB penyimpanan` : `${seats * gb} GB storage`)));
+    } else if (p.type === 'free') {
+      amount = both((l) => idr(0, l));
+      per = { en: 'no end date', id: 'tanpa batas waktu' };
+      cta = { en: 'Sign Up Free', id: 'Daftar Gratis' };
+      features.push(seats === 1 || !seats
+        ? { en: 'Owner only', id: 'Hanya Owner' }
+        : both((l) => (l === 'id' ? `Hingga ${seats} pengguna` : `Up to ${seats} users`)));
+      features.push({ en: 'All features', id: 'Semua fitur' });
+      if (gb) features.push(both((l) => (l === 'id' ? `${gb * (seats || 1)} GB penyimpanan` : `${gb * (seats || 1)} GB storage`)));
+    } else if (p.type === 'paid') {
+      if (price == null) return null; // a paid card without a price is worse than none
+      amount = both((l) => idr(price, l));
+      per = both((l) => (l === 'id' ? `/ pengguna / ${period(days || 30, l)}` : `/ user / ${period(days || 30, l)}`));
+      cta = { en: 'Subscribe', id: 'Berlangganan' };
+      const from = min || 1;
+      features.push(both((l) => (l === 'id'
+        ? `Mulai ${from} pengguna, tambah sesuai kebutuhan tim`
+        : `From ${from} user${from > 1 ? 's' : ''}, add as your team grows`)));
+      if (gb) features.push(both((l) => (l === 'id'
+        ? `${gb} GB per pengguna, dipakai bersama satu Studio`
+        : `${gb} GB per user, shared across the Studio`)));
+      features.push(!days || days === 30
+        ? { en: 'Billed monthly', id: 'Ditagih bulanan' }
+        : both((l) => (l === 'id' ? `Ditagih setiap ${days} hari` : `Billed every ${days} days`)));
+      features.push({ en: 'A receipt for every payment', id: 'Kuitansi untuk setiap pembayaran' });
+    } else { // contact
+      href = safeUrl(p.contactUrl);
+      if (!href) return null;
+      amount = { en: 'Custom', id: 'Kustom' };
+      per = { en: 'tailored to your studio', id: 'disesuaikan untuk studio Anda' };
+      cta = { en: 'Contact Us', id: 'Hubungi Kami' };
+    }
+
+    const featured = p.type === 'paid';
+    const li = el('li', `plan${featured ? ' plan--featured' : ''}`);
+    li.dataset.type = p.type;
+    if (featured) li.append(el('span', 'plan__badge', { en: 'For teams', id: 'Untuk tim' }));
+    li.append(el('h3', 'plan__name', name));
+    if (p.description?.en || p.description?.id) {
+      li.append(el('p', 'plan__pitch', { en: p.description.en || p.description.id, id: p.description.id || p.description.en }));
+    }
+    const priceRow = el('p', 'plan__price');
+    priceRow.append(el('span', 'plan__amount', amount));
+    if (per) priceRow.append(el('span', 'plan__per', per));
+    li.append(priceRow);
+
+    const a = el('a', `btn ${featured ? 'btn--grad' : 'btn--ghost'} plan__cta`);
+    a.href = href;
+    if (p.type === 'contact') { a.target = '_blank'; a.rel = 'noopener'; }
+    a.append(el('span', '', cta));
+    if (featured) a.insertAdjacentHTML('beforeend', ARROW);
+    li.append(a);
+
+    if (features.length) {
+      const ul = el('ul', 'plan__features');
+      ul.setAttribute('role', 'list');
+      for (const f of features) ul.append(el('li', '', f));
+      li.append(ul);
+    }
+    return li;
+  }
+
+  list.setAttribute('aria-busy', 'true');
+  const ctrl = new AbortController();
+  const timeout = setTimeout(() => ctrl.abort(), 8000);
+
+  fetch(section.dataset.src, { credentials: 'omit', signal: ctrl.signal, headers: { Accept: 'application/json' } })
+    .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+    .then((body) => {
+      const cards = (Array.isArray(body?.packages) ? body.packages : [])
+        .filter((p) => p && TYPES.has(p.type))
+        .slice(0, 3)
+        .map(card)
+        .filter(Boolean);
+      if (cards.length) list.replaceChildren(...cards);
+    })
+    .catch(() => { /* keep the default cards — see Failure above */ })
+    .finally(() => { clearTimeout(timeout); list.setAttribute('aria-busy', 'false'); });
+})();
+
 /* ── M7 · Live demo dropzone ───────────────────────────────
    Trigger  manual — drag-and-drop (invisible) AND a visible
             "Choose a file" button, because a gesture with no
