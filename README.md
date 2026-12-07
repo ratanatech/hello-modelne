@@ -33,6 +33,7 @@ Each block in `app.js` is one contained moment — trigger, rules, feedback, loo
 | **M11** Active card wash | active or hover | brand gradient over the render, ramped top→bottom |
 | **M7** Dropzone | drag-and-drop **and** a visible `<label for>` | modes: idle · over · reading · ready · error |
 | **M8** Scroll reveal | 12% into view | closed — fires once, then unobserves |
+| **M12** Pricing packages | system, on load — `GET app.modelne.com/api/public/landing-packages` | closed — any failure keeps the default cards in the markup; API strings are escaped before the language mode sees them |
 | **M10** Reduced motion | `prefers-reduced-motion` | collapses every `--dur-*` at `:root` |
 
 Rules held to:

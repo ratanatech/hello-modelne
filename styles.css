@@ -459,6 +459,76 @@ ul,ol,dl,dd { margin: 0; padding: 0; list-style: none; }
 .step p { margin-top: var(--s-4); color: var(--ink-2); font-size: 15px; }
 .step__img { margin-top: var(--s-5); aspect-ratio: 3/2; border-radius: var(--r-md); }
 
+/* ── Pricing ── M12 packages from the app ──────────────── */
+.pricing__head { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.pricing__head .section__sub { margin-inline: auto; }
+
+/* while the API answers, the default cards stay readable, just quieter */
+.plans[aria-busy="true"] { opacity: .6; transition: opacity var(--dur-quick) var(--ease-out); }
+.plans { transition: opacity var(--dur-calm) var(--ease-out); }
+
+.plans {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--s-6); margin-top: var(--s-12); align-items: stretch;
+}
+.plan {
+  position: relative; display: flex; flex-direction: column;
+  padding: var(--s-8);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  background: var(--surface);
+  transition: var(--t-hover), var(--t-move);
+}
+.plan:hover { border-color: var(--line-lit); background: var(--surface-2); transform: translateY(-3px); }
+
+/* the featured plan gets the brand gradient edge, same trick as the tiles */
+.plan--featured {
+  background:
+    radial-gradient(90% 60% at 50% -10%, rgb(109 77 246 / .22), transparent 70%),
+    var(--surface-2);
+}
+.plan--featured::before {
+  content: ""; position: absolute; inset: 0;
+  border-radius: inherit; padding: 2px;
+  background: linear-gradient(140deg, var(--grad-from), var(--grad-to));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+  pointer-events: none;
+}
+.plan__badge {
+  position: absolute; top: 0; left: 50%; transform: translate(-50%, -50%);
+  padding: 6px var(--s-4); border-radius: var(--r-pill);
+  background-image: linear-gradient(90deg, var(--grad-from), var(--grad-to));
+  font-size: 13px; font-weight: 500; white-space: nowrap;
+}
+.plan__name { font-size: 24px; }
+.plan__pitch { margin-top: var(--s-2); color: var(--ink-2); font-size: 15px; }
+.plan__price {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-1) var(--s-3);
+  margin-top: var(--s-6);
+}
+.plan__amount { font-size: 48px; font-weight: 600; letter-spacing: -.04em; line-height: 1; }
+.plan__per { color: var(--ink-3); font-size: var(--t-sm); }
+.plan__cta { margin-top: var(--s-6); width: 100%; }
+.plan__features {
+  display: grid; gap: var(--s-3);
+  margin-top: var(--s-8); padding-top: var(--s-6);
+  border-top: 1px solid var(--line);
+  font-size: 15px; color: var(--ink-2);
+}
+/* tick, same construction as the FAQ marks */
+.plan__features li { position: relative; padding-left: 28px; }
+.plan__features li::before {
+  content: ""; position: absolute; left: 0; top: 4px;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: rgb(88 77 255 / .18);
+}
+.plan__features li::after {
+  content: ""; position: absolute; left: 7px; top: 8px;
+  width: 4px; height: 8px;
+  border: solid var(--ink); border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+
 /* ── FAQ ────────────────────────────────────────────────── */
 .faq__grid { display: grid; grid-template-columns: 457fr 720fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
 .faq__art { aspect-ratio: 457/480; border-radius: var(--r-lg); }
@@ -527,6 +597,7 @@ ul,ol,dl,dd { margin: 0; padding: 0; list-style: none; }
 /* ── Responsive ─────────────────────────────────────────── */
 @media (max-width: 1080px) {
   .hero__grid, .faq__grid { grid-template-columns: 1fr; }
+  .plans { grid-template-columns: 1fr; max-width: 520px; margin-inline: auto; gap: var(--s-10); }
   .hero__copy { order: -1; }
   .how__head { align-items: flex-start; text-align: left; }
   .step { transform: none; }
